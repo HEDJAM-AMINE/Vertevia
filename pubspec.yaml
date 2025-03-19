@@ -1,0 +1,36 @@
+name: vertevia
+description: "A new Flutter project."
+
+publish_to: 'none' # اجعلها 'none' إذا كنت لا تريد نشر التطبيق على pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  badges: ^2.0.3
+
+
+
+  cupertino_icons: ^1.0.8
+  mqtt_client: ^10.8.0
+  google_fonts: # لا تنسَ تحديد إصدار أو تحديث الحزمة
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mqtt_client: ^10.8.0
+  audioplayers: ^5.2.1
+  flutter_local_notifications: ^16.1.0
+
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - images/
+    - sound/  # تأكد من وجود المجلد والصور داخله
