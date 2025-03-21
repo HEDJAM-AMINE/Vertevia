@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:badges/badges.dart' as badges; // استيراد الحزمة مع اسم بديل
+import 'package:badges/badges.dart' as badges;
 import 'package:vertevia/intrface/SupportPage.dart';
 import 'package:vertevia/intrface/historique.dart';
 import 'dart:async';
