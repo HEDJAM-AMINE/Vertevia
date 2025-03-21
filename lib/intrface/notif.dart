@@ -51,6 +51,43 @@ class _NotificationsPageState extends State<NotificationsPage> {
     });
   }
 
+  String _getRelativeTime(String timeString) {
+    DateTime notificationTime = DateTime.parse(timeString);
+    DateTime now = DateTime.now();
+    Duration difference = now.difference(notificationTime);
+
+    if (difference.inMinutes < 60) {
+      return " ${difference.inMinutes} min";
+    } else if (difference.inHours < 24) {
+      return " ${difference.inHours} Hours";
+    } else {
+      return " ${difference.inDays} Day";
+    }
+  }
+
+  void _deleteNotificationsByTime(String option) {
+    DateTime now = DateTime.now();
+    setState(() {
+      displayedNotifications.removeWhere((notification) {
+        DateTime notificationTime = DateTime.parse(
+          notification.split("] ")[0].replaceFirst("[", ""),
+        );
+        Duration difference = now.difference(notificationTime);
+
+        switch (option) {
+          case "15 minutes":
+            return difference.inMinutes >= 15;
+          case "1 day":
+            return difference.inDays >= 1;
+          case "All":
+            return true;
+          default:
+            return false;
+        }
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -64,9 +101,22 @@ class _NotificationsPageState extends State<NotificationsPage> {
         shadowColor: Colors.brown[300],
         actions: [
           if (displayedNotifications.isNotEmpty)
-            IconButton(
+            PopupMenuButton<String>(
               icon: Icon(Icons.delete, color: Colors.white),
-              onPressed: _clearNotifications,
+              onSelected: _deleteNotificationsByTime,
+              itemBuilder: (BuildContext context) {
+                return [
+                  PopupMenuItem(
+                    value: "15 minutes",
+                    child: Text("Delete older than 15 minutes"),
+                  ),
+                  PopupMenuItem(
+                    value: "1 day",
+                    child: Text("Delete older than 1 day"),
+                  ),
+                  PopupMenuItem(value: "All", child: Text("Delete All")),
+                ];
+              },
             ),
         ],
       ),
@@ -136,7 +186,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                time,
+                                _getRelativeTime(time),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
