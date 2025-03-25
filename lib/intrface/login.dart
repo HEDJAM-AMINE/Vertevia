@@ -11,7 +11,15 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _isObscured = true;
-  final TextEditingController _codeController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  bool _isValidEmail(String email) {
+    final RegExp emailRegex = RegExp(
+      r'^[a-z-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z-]{2,}$',
+    );
+    return emailRegex.hasMatch(email);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +29,6 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          /// الخلفية مع تأثير التظليل
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -33,9 +40,9 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          /// حقل إدخال الكود
+          /// حقل إدخال البريد الإلكتروني
           Positioned(
-            top: screenHeight * 0.60, // إنزاله للأسفل أكثر
+            top: screenHeight * 0.40,
             left: screenWidth * 0.05,
             right: screenWidth * 0.05,
             child: Container(
@@ -44,27 +51,43 @@ class _LoginScreenState extends State<LoginScreen> {
                 color: Colors.white.withOpacity(0.9),
               ),
               child: TextField(
-                controller: _codeController,
-                obscureText: _isObscured,
-                style: GoogleFonts.lora(
-                  fontSize: 18,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                style: GoogleFonts.lora(fontSize: 18, color: Colors.black),
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide.none,
                   ),
-                  prefixIcon: SizedBox(
-                    width: 50, // جعل أيقونة الإدخال ثابتة الحجم
-                    child: Icon(
-                      Icons.vpn_key_rounded,
-                      color: Color(0xFF0D986A),
-                      size: 24, // حجم ثابت
-                    ),
+                  prefixIcon: Icon(Icons.email, color: Color(0xFF0D986A)),
+                  hintText: 'Enter Email',
+                  hintStyle: GoogleFonts.lora(color: Colors.grey[700]),
+                ),
+              ),
+            ),
+          ),
+
+          /// حقل إدخال كلمة المرور
+          Positioned(
+            top: screenHeight * 0.50,
+            left: screenWidth * 0.05,
+            right: screenWidth * 0.05,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: Colors.white.withOpacity(0.9),
+              ),
+              child: TextField(
+                controller: _passwordController,
+                obscureText: _isObscured,
+                style: GoogleFonts.lora(fontSize: 18, color: Colors.black),
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
                   ),
-                  hintText: 'Enter Access Code',
+                  prefixIcon: Icon(Icons.lock, color: Color(0xFF0D986A)),
+                  hintText: 'Enter Password',
                   hintStyle: GoogleFonts.lora(color: Colors.grey[700]),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -80,28 +103,22 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          /// زر تسجيل الدخول
+          /// زر تسجيل الدخول بالبريد الإلكتروني
           Positioned(
-            top: screenHeight * 0.72, // إنزاله للأسفل أكثر بحيث يكون منفصلاً
+            top: screenHeight * 0.62,
             left: screenWidth * 0.05,
             right: screenWidth * 0.05,
             child: InkWell(
               onTap: () {
-                if (_codeController.text.isNotEmpty) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SensorDashboard()),
-                  );
-                } else {
+                String email = _emailController.text.trim();
+                String password = _passwordController.text;
+
+                if (email.isEmpty || password.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Please enter a valid access code',
-                        style: GoogleFonts.lora(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        'Please enter a valid email and password',
+                        style: GoogleFonts.lora(color: Colors.white),
                       ),
                       backgroundColor: Color(0xFF0D986A).withOpacity(0.9),
                       behavior: SnackBarBehavior.floating,
@@ -112,6 +129,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       duration: Duration(seconds: 2),
                     ),
                   );
+                } else if (!_isValidEmail(email)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Invalid email format. Use: example123@gmail.com',
+                        style: GoogleFonts.lora(color: Colors.white),
+                      ),
+                      backgroundColor: Colors.red.withOpacity(0.9),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      margin: EdgeInsets.all(20),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SensorDashboard()),
+                  );
                 }
               },
               borderRadius: BorderRadius.circular(15),
@@ -120,26 +158,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15),
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF0D986A), Color(0xFF0D986A)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: Color(0xFF0D986A),
                 ),
                 child: Center(
                   child: Text(
-                    'Continue',
+                    'Login',
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: screenWidth * 0.05,
                       fontWeight: FontWeight.w600,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black.withOpacity(0.3),
-                          blurRadius: 10,
-                          offset: Offset(2, 2),
-                        ),
-                      ],
                     ),
                   ),
                 ),
