@@ -20,7 +20,6 @@ class _SensorDashboardState extends State<SensorDashboard> {
   double waterLevel = 50.0;
   List<String> notifications = [];
   Timer? _timer;
-
   @override
   void initState() {
     super.initState();
