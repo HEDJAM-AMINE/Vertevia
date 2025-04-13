@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vertevia/intrface/login.dart';
-import 'package:vertevia/intrface/reel_temp.dart';
+//import 'package:vertevia/intrface/reel_temp.dart';
 
 void main() {
   runApp(const MyApp());
