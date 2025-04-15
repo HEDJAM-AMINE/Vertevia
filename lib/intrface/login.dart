@@ -16,22 +16,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isValidEmail(String email) {
     final RegExp emailRegex = RegExp(
-      r'^[a-z-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z-]{2,}$',
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z-]{2,}$',
     );
     return emailRegex.hasMatch(email);
   }
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-
     return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(
             child: Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 image: DecorationImage(
                   image: AssetImage('images/223.png'),
                   fit: BoxFit.cover,
@@ -40,12 +37,13 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          /// حقل إدخال البريد الإلكتروني
+          // حقل إدخال البريد الإلكتروني (تم إنزاله للأسفل)
           Positioned(
-            top: screenHeight * 0.40,
-            left: screenWidth * 0.05,
-            right: screenWidth * 0.05,
+            top: 470,
+            left: 20,
+            right: 20,
             child: Container(
+              height: 60,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
                 color: Colors.white.withOpacity(0.9),
@@ -53,13 +51,13 @@ class _LoginScreenState extends State<LoginScreen> {
               child: TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                style: GoogleFonts.lora(fontSize: 18, color: Colors.black),
+                style: GoogleFonts.lora(fontSize: 16, color: Colors.black),
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide.none,
                   ),
-                  prefixIcon: Icon(Icons.email, color: Color(0xFF0D986A)),
+                  prefixIcon: const Icon(Icons.email, color: Color(0xFF0D986A)),
                   hintText: 'Enter Email',
                   hintStyle: GoogleFonts.lora(color: Colors.grey[700]),
                 ),
@@ -67,12 +65,13 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          /// حقل إدخال كلمة المرور
+          // حقل إدخال كلمة المرور (تم إنزاله للأسفل)
           Positioned(
-            top: screenHeight * 0.50,
-            left: screenWidth * 0.05,
-            right: screenWidth * 0.05,
+            top: 550,
+            left: 20,
+            right: 20,
             child: Container(
+              height: 60,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
                 color: Colors.white.withOpacity(0.9),
@@ -80,13 +79,13 @@ class _LoginScreenState extends State<LoginScreen> {
               child: TextField(
                 controller: _passwordController,
                 obscureText: _isObscured,
-                style: GoogleFonts.lora(fontSize: 18, color: Colors.black),
+                style: GoogleFonts.lora(fontSize: 16, color: Colors.black),
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
                     borderSide: BorderSide.none,
                   ),
-                  prefixIcon: Icon(Icons.lock, color: Color(0xFF0D986A)),
+                  prefixIcon: const Icon(Icons.lock, color: Color(0xFF0D986A)),
                   hintText: 'Enter Password',
                   hintStyle: GoogleFonts.lora(color: Colors.grey[700]),
                   suffixIcon: IconButton(
@@ -94,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       _isObscured
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: Color(0xFF0D986A),
+                      color: const Color(0xFF0D986A),
                     ),
                     onPressed: () => setState(() => _isObscured = !_isObscured),
                   ),
@@ -103,11 +102,11 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
 
-          /// زر تسجيل الدخول بالبريد الإلكتروني
+          // زر تسجيل الدخول (تم إنزاله للأسفل)
           Positioned(
-            top: screenHeight * 0.62,
-            left: screenWidth * 0.05,
-            right: screenWidth * 0.05,
+            top: 650,
+            left: 20,
+            right: 20,
             child: InkWell(
               onTap: () {
                 String email = _emailController.text.trim();
@@ -120,13 +119,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Please enter a valid email and password',
                         style: GoogleFonts.lora(color: Colors.white),
                       ),
-                      backgroundColor: Color(0xFF0D986A).withOpacity(0.9),
+                      backgroundColor: const Color(0xFF0D986A).withOpacity(0.9),
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      margin: EdgeInsets.all(20),
-                      duration: Duration(seconds: 2),
+                      margin: const EdgeInsets.all(20),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 } else if (!_isValidEmail(email)) {
@@ -141,8 +140,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      margin: EdgeInsets.all(20),
-                      duration: Duration(seconds: 2),
+                      margin: const EdgeInsets.all(20),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 } else {
@@ -154,18 +153,17 @@ class _LoginScreenState extends State<LoginScreen> {
               },
               borderRadius: BorderRadius.circular(15),
               child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 16),
+                height: 60,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15),
-                  color: Color(0xFF0D986A),
+                  color: const Color(0xFF0D986A),
                 ),
                 child: Center(
                   child: Text(
                     'Login',
                     style: GoogleFonts.poppins(
                       color: Colors.white,
-                      fontSize: screenWidth * 0.05,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -178,5 +176,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-
 
