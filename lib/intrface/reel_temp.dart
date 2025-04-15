@@ -1,11 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:badges/badges.dart' as badges;
-import 'package:vertevia/intrface/SupportPage.dart';
-import 'package:vertevia/intrface/historique.dart';
-import 'dart:async';
 import 'package:vertevia/intrface/notif.dart';
-import 'package:vertevia/intrface/login.dart';
+import 'package:vertevia/intrface/historique.dart';
+import 'package:vertevia/intrface/SupportPage.dart';
+import 'package:vertevia/intrface/login.dart'; // تأكد من استيراد صفحة تسجيل الدخول
 
 class SensorDashboard extends StatefulWidget {
   @override
@@ -20,6 +19,7 @@ class _SensorDashboardState extends State<SensorDashboard> {
   double waterLevel = 50.0;
   List<String> notifications = [];
   Timer? _timer;
+
   @override
   void initState() {
     super.initState();
@@ -65,11 +65,17 @@ class _SensorDashboardState extends State<SensorDashboard> {
     });
   }
 
-  void _logout() {
-    _timer?.cancel();
-    Navigator.pushReplacement(
+  void _navigateToSupport(BuildContext context) {
+    Navigator.push(
       context,
+      MaterialPageRoute(builder: (context) => SupportPage()),
+    );
+  }
+
+  void _logout() {
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (context) => LoginScreen()),
+      (Route<dynamic> route) => false,
     );
   }
 
@@ -86,21 +92,10 @@ class _SensorDashboardState extends State<SensorDashboard> {
             color: Colors.white,
           ),
         ),
-        elevation: 4,
-        shadowColor: Colors.black.withOpacity(0.3),
         actions: [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: badges.Badge(
-              badgeContent: Text(
-                notifications.length > 4
-                    ? "+4"
-                    : notifications.length.toString(),
-                style: TextStyle(color: Colors.white),
-              ),
-              badgeColor: Colors.red,
-              showBadge: notifications.isNotEmpty,
-              child: IconButton(
+          Stack(
+            children: [
+              IconButton(
                 icon: Icon(Icons.notifications, size: 30, color: Colors.white),
                 onPressed:
                     () => Navigator.push(
@@ -112,7 +107,27 @@ class _SensorDashboardState extends State<SensorDashboard> {
                       ),
                     ),
               ),
-            ),
+              if (notifications.isNotEmpty)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      notifications.length.toString(),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           IconButton(
             icon: Icon(Icons.history, size: 30, color: Colors.white),
@@ -129,104 +144,79 @@ class _SensorDashboardState extends State<SensorDashboard> {
           padding: EdgeInsets.zero,
           children: <Widget>[
             DrawerHeader(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF0D986A), Color(0xFF184A45)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
+              decoration: BoxDecoration(color: Color(0xFF184A45)),
               child: Text(
                 "Menu",
-                style: GoogleFonts.lora(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                style: GoogleFonts.playfairDisplay(
                   color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
             ListTile(
-              leading: Icon(Icons.support, size: 30, color: Color(0xFF184A45)),
+              leading: Icon(Icons.support, color: Color(0xFF184A45)),
               title: Text(
                 "Support",
-                style: GoogleFonts.lora(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.brown[800],
-                ),
+                style: GoogleFonts.lora(fontSize: 18, color: Colors.brown[800]),
               ),
-              onTap:
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => SupportPage()),
-                  ),
+              onTap: () => _navigateToSupport(context),
             ),
             ListTile(
-              leading: Icon(
-                Icons.exit_to_app,
-                size: 30,
-                color: Color(0xFF184A45),
-              ),
+              leading: Icon(Icons.exit_to_app, color: Color(0xFF184A45)),
               title: Text(
                 "Logout",
-                style: GoogleFonts.lora(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.brown[800],
-                ),
+                style: GoogleFonts.lora(fontSize: 18, color: Colors.brown[800]),
               ),
               onTap: _logout,
             ),
           ],
         ),
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("images/42.png"),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Column(
-            children: [
-              _buildSensorCard(
-                "Temperature",
-                "${temperature.toStringAsFixed(1)} °C",
-                Icons.thermostat,
-                Colors.orange[400]!,
-              ),
-              SizedBox(height: 16),
-              _buildSensorCard(
-                "Humidity",
-                "${humidity.toStringAsFixed(1)} %",
-                Icons.water_drop,
-                Colors.blue[300]!,
-              ),
-              SizedBox(height: 16),
-              _buildSensorCard(
-                "Light",
-                "${light.toStringAsFixed(1)} lx",
-                Icons.wb_sunny,
-                Colors.amber[600]!,
-              ),
-              SizedBox(height: 16),
-              _buildSensorCard(
-                "pH",
-                "${ph.toStringAsFixed(2)}",
-                Icons.science,
-                Colors.teal[400]!,
-              ),
-              SizedBox(height: 16),
-              _buildSensorCard(
-                "Water Level",
-                "${waterLevel.toStringAsFixed(1)} %",
-                Icons.water,
-                Colors.cyan[400]!,
-              ),
-            ],
-          ),
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildSensorCard(
+              "Temperature",
+              "${temperature.toStringAsFixed(1)} °C",
+              Icons.thermostat,
+              Colors.orange[400]!,
+              temperature > 30,
+            ),
+            SizedBox(height: 16),
+            _buildSensorCard(
+              "Humidity",
+              "${humidity.toStringAsFixed(1)} %",
+              Icons.water_drop,
+              Colors.blue[300]!,
+              false,
+            ),
+            SizedBox(height: 16),
+            _buildSensorCard(
+              "Light",
+              "${light.toStringAsFixed(1)} lx",
+              Icons.wb_sunny,
+              Colors.amber[600]!,
+              light < 220 || light > 250,
+            ),
+            SizedBox(height: 16),
+            _buildSensorCard(
+              "pH",
+              "${ph.toStringAsFixed(2)}",
+              Icons.science,
+              Colors.teal[400]!,
+              ph > 6.8,
+            ),
+            SizedBox(height: 16),
+            _buildSensorCard(
+              "Water Level",
+              "${waterLevel.toStringAsFixed(1)} %",
+              Icons.water,
+              Colors.cyan[400]!,
+              waterLevel < 32,
+            ),
+          ],
         ),
       ),
     );
@@ -237,6 +227,7 @@ class _SensorDashboardState extends State<SensorDashboard> {
     String value,
     IconData icon,
     Color color,
+    bool isAlert,
   ) {
     return Card(
       elevation: 8,
@@ -250,27 +241,31 @@ class _SensorDashboardState extends State<SensorDashboard> {
           children: [
             Icon(icon, size: 50, color: color),
             SizedBox(width: 20),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.lora(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.brown[800],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.lora(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.brown[800],
+                    ),
                   ),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  value,
-                  style: GoogleFonts.lora(
-                    fontSize: 18,
-                    color: Colors.brown[600],
+                  SizedBox(height: 5),
+                  Text(
+                    value,
+                    style: GoogleFonts.lora(
+                      fontSize: 18,
+                      color: Colors.brown[600],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            if (isAlert)
+              Icon(Icons.warning_rounded, color: Colors.amber, size: 28),
           ],
         ),
       ),
